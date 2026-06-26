@@ -1,0 +1,175 @@
+services:
+  yelb-ui:
+    image: mreferre/yelb-ui:0.7
+    container_name: yelb-ui
+    depends_on:
+      - yelb-appserver
+    ports:
+      - "8080:80"
+    networks:
+      - odilia-net
+
+  yelb-appserver:
+    image: mreferre/yelb-appserver:0.5
+    container_name: yelb-appserver
+    depends_on:
+      - redis-server
+      - yelb-db
+    environment:
+      REDIS_SERVER_ENDPOINT: redis-server
+      YELB_DB_SERVER_ENDPOINT: yelb-db
+    ports:
+      - "4567:4567"
+    networks:
+      - odilia-net
+
+  redis-server:
+    image: redis:4.0.2
+    container_name: redis-server
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    volumes:
+      - ./redis-config/redis-server.conf:/etc/redis/redis.conf
+      - redis-server-data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - odilia-net
+
+  odilia-redis01:
+    image: redis:4.0.2
+    container_name: odilia-redis01
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    volumes:
+      - ./redis-config/odilia-redis01.conf:/etc/redis/redis.conf
+      - odilia-redis01-data:/data
+    ports:
+      - "6380:6379"
+    depends_on:
+      - redis-server
+    networks:
+      - odilia-net
+
+  odilia-redis02:
+    image: redis:4.0.2
+    container_name: odilia-redis02
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    volumes:
+      - ./redis-config/odilia-redis02.conf:/etc/redis/redis.conf
+      - odilia-redis02-data:/data
+    ports:
+      - "6381:6379"
+    depends_on:
+      - redis-server
+    networks:
+      - odilia-net
+
+  odilia-redis-sentinel01:
+    image: redis:4.0.2
+    container_name: odilia-redis-sentinel01
+    command: ["redis-sentinel", "/etc/redis/sentinel.conf"]
+    volumes:
+      - ./sentinel-config/odilia-redis-sentinel01.conf:/etc/redis/sentinel.conf
+    ports:
+      - "5000:5000"
+    depends_on:
+      - redis-server
+      - odilia-redis01
+      - odilia-redis02
+    networks:
+      - odilia-net
+
+  odilia-redis-sentinel02:
+    image: redis:4.0.2
+    container_name: odilia-redis-sentinel02
+    command: ["redis-sentinel", "/etc/redis/sentinel.conf"]
+    volumes:
+      - ./sentinel-config/odilia-redis-sentinel02.conf:/etc/redis/sentinel.conf
+    ports:
+      - "5001:5000"
+    depends_on:
+      - redis-server
+      - odilia-redis01
+      - odilia-redis02
+    networks:
+      - odilia-net
+
+  odilia-redis-sentinel03:
+    image: redis:4.0.2
+    container_name: odilia-redis-sentinel03
+    command: ["redis-sentinel", "/etc/redis/sentinel.conf"]
+    volumes:
+      - ./sentinel-config/odilia-redis-sentinel03.conf:/etc/redis/sentinel.conf
+    ports:
+      - "5002:5000"
+    depends_on:
+      - redis-server
+      - odilia-redis01
+      - odilia-redis02
+    networks:
+      - odilia-net
+
+  yelb-db:
+    image: mreferre/yelb-db:0.5
+    container_name: yelb-db
+    volumes:
+      - yelb-db-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - odilia-net
+
+  odilia-db-replication01:
+    image: mreferre/yelb-db:0.5
+    container_name: odilia-db-replication01
+    depends_on:
+      - yelb-db
+    volumes:
+      - odilia-db-replication01-data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - odilia-net
+
+  odilia-db-replication02:
+    image: mreferre/yelb-db:0.5
+    container_name: odilia-db-replication02
+    depends_on:
+      - yelb-db
+    volumes:
+      - odilia-db-replication02-data:/var/lib/postgresql/data
+    ports:
+      - "5434:5432"
+    networks:
+      - odilia-net
+
+  odilia-db-replication03:
+    image: mreferre/yelb-db:0.5
+    container_name: odilia-db-replication03
+    depends_on:
+      - yelb-db
+    volumes:
+      - odilia-db-replication03-data:/var/lib/postgresql/data
+    ports:
+      - "5435:5432"
+    networks:
+      - odilia-net
+
+networks:
+  odilia-net:
+    driver: bridge
+
+volumes:
+  redis-server-data:
+    driver: local
+  odilia-redis01-data:
+    driver: local
+  odilia-redis02-data:
+    driver: local
+  yelb-db-data:
+    driver: local
+  odilia-db-replication01-data:
+    driver: local
+  odilia-db-replication02-data:
+    driver: local
+  odilia-db-replication03-data:
+    driver: local
