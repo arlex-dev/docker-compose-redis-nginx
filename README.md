@@ -12,6 +12,21 @@ for high availability.
 ---
 
 ## 🏗️ Architecture
+
+~~~
+Client Request
+      ↓
+  nginx (port 80)
+  reverse proxy
+      ↓
+  Application
+      ↓
+Redis Master (caching)
+      ↓
+Redis Sentinel x3
+(monitors & failover)
+~~~
+
 ---
 
 ## 🛠️ Tech Stack
@@ -26,11 +41,28 @@ for high availability.
 ---
 
 ## 📁 Project Structure
+
+~~~
+docker-compose-redis-nginx/
+│
+├── app/                         # Application code
+├── nginx/                       # nginx reverse proxy config
+├── redis-config/
+│   ├── odilia-redis01.conf      # Redis instance 1
+│   ├── odilia-redis02.conf      # Redis instance 2
+│   └── redis-server.conf        # Main Redis config
+├── sentinel-config/
+│   ├── odilia-redis-sentinel01.conf
+│   ├── odilia-redis-sentinel02.conf
+│   └── odilia-redis-sentinel03.conf
+└── docker-compose.yml           # Main compose file
+~~~
+
 ---
 
 ## 🚀 How to Run
 
-```bash
+~~~bash
 # Start all containers in background
 docker compose up -d
 
@@ -42,7 +74,7 @@ docker compose logs -f
 
 # Stop all containers
 docker compose down
-```
+~~~
 
 ---
 
